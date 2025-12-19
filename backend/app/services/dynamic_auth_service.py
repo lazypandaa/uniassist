@@ -58,12 +58,16 @@ class DynamicAuthService:
                 if not student:
                     return None
                 
-                if DynamicAuthService.verify_password(password, student[0]):
+                student_id = str(student[0])
+                student_name = student[1]
+                student_email = student[2]
+                
+                if DynamicAuthService.verify_password(password, student_id):
                     return {
-                        "username": student[2],
-                        "user_id": student[0],
-                        "student_id": student[0],
-                        "name": student[1],
+                        "username": student_email,
+                        "user_id": student_id,
+                        "student_id": student_id,
+                        "name": student_name,
                         "role": "student",
                         "user_type": "student"
                     }
@@ -144,11 +148,15 @@ class DynamicAuthService:
                     if not student:
                         raise credentials_exception
                     
+                    student_id = str(student[0])
+                    student_name = student[1]
+                    student_email = student[2]
+                    
                     return {
-                        "username": student[2],
-                        "user_id": student[0],
-                        "student_id": student[0],
-                        "name": student[1],
+                        "username": student_email,
+                        "user_id": student_id,
+                        "student_id": student_id,
+                        "name": student_name,
                         "role": "student",
                         "user_type": "student"
                     }

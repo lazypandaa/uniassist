@@ -20,9 +20,9 @@ async def get_student_emails():
             students = []
             for row in result.fetchall():
                 students.append({
-                    "email": row[0],
-                    "name": row[1],
-                    "student_id": row[2]
+                    "email": str(row[0]) if row[0] else "",
+                    "name": str(row[1]) if row[1] else "Unknown",
+                    "student_id": str(row[2]) if row[2] else ""
                 })
             
             return {

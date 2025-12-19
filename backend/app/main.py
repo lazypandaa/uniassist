@@ -25,6 +25,8 @@ from app.services.data_service import DataService
 from app.services.analytics_service import AnalyticsService
 from app.services.realistic_kpi_tracker import RealisticKPITracker
 from app.routes.students import router as students_router
+from app.database import db
+from sqlalchemy import text
 
 app = FastAPI(
     title="UniAssist Pro API",
@@ -149,7 +151,6 @@ async def get_recent_queries(
         raise HTTPException(status_code=403, detail="Admin access required")
     
     try:
-        from sqlalchemy import text
         with db.get_connection() as conn:
             result = conn.execute(text("""
                 SELECT 
@@ -170,21 +171,24 @@ async def get_recent_queries(
             
             queries = []
             for row in result.fetchall():
+                # Handle None values safely
+                response_text = row[4] if row[4] else ""
                 queries.append({
                     "id": row[0],
-                    "student_id": row[1],
-                    "student_name": row[2],
-                    "query": row[3],
-                    "response": row[4][:200] + "..." if len(row[4]) > 200 else row[4],
-                    "category": row[5],
-                    "automated": bool(row[6]),
-                    "confidence": float(row[7]) if row[7] else 0,
-                    "timestamp": row[8].isoformat() if row[8] else None
+                    "student_id": row[1] or "Unknown",
+                    "student_name": row[2] or "Unknown Student",
+                    "query": row[3] or "",
+                    "response": response_text[:200] + "..." if len(response_text) > 200 else response_text,
+                    "category": row[5] or "general",
+                    "automated": bool(row[6]) if row[6] is not None else False,
+                    "confidence": float(row[7]) if row[7] else 0.0,
+                    "timestamp": row[8].isoformat() if row[8] else datetime.now().isoformat()
                 })
             
             return {"queries": queries, "total": len(queries)}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        print(f"Error fetching recent queries: {e}")
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 @app.get("/api/admin/query-stats")
 async def get_query_stats(current_user: Dict = Depends(DynamicAuthService.get_current_user)):
@@ -193,7 +197,6 @@ async def get_query_stats(current_user: Dict = Depends(DynamicAuthService.get_cu
         raise HTTPException(status_code=403, detail="Admin access required")
     
     try:
-        from sqlalchemy import text
         with db.get_connection() as conn:
             result = conn.execute(text("""
                 SELECT 
@@ -219,7 +222,8 @@ async def get_query_stats(current_user: Dict = Depends(DynamicAuthService.get_cu
             
             return {"stats": stats}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        print(f"Error fetching query stats: {e}")
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
