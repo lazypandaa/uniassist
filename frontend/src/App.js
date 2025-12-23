@@ -73,7 +73,7 @@ function App() {
         
         const welcomeMessage = data.user.user_type === 'admin' 
           ? `Welcome Admin ${data.user.name}! 👨‍💼 You have access to all student support analytics and can query on behalf of any student.`
-          : `Hi ${data.user.name}! 👋 I'm UniAssist, your AI student support assistant. I can help you with financial aid, course registration, grades, housing, and more. What can I help you with today?`;
+          : `Hi ${data.user.name}! 👋 I'm TechEdu, your AI student support assistant. I can help you with financial aid, course registration, grades, housing, and more. What can I help you with today?`;
         
         setMessages([{
           id: 1,
@@ -209,7 +209,7 @@ function App() {
             <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
               <Bot size={32} className="text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">UniAssist Pro</h1>
+            <h1 className="text-2xl font-bold text-gray-900">TechEdu Student Support System</h1>
             <p className="text-gray-600">TechEdu University - AI Student Support</p>
           </div>
           
@@ -345,7 +345,7 @@ function App() {
     <div className="flex flex-col h-screen bg-gray-50">
       <div className={`${currentUser?.user_type === 'admin' ? 'bg-purple-600' : 'bg-blue-600'} text-white p-4 flex justify-between items-center shadow-md`}>
         <div>
-          <h1 className="text-xl font-bold">UniAssist Pro</h1>
+          <h1 className="text-xl font-bold">TechEdu Student Support System</h1>
           <p className="text-sm">
             {currentUser?.user_type === 'admin' 
               ? `Admin Dashboard - ${currentUser?.name || 'Administrator'} 👨‍💼` 
